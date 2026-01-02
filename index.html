@@ -1,0 +1,539 @@
+
+// Khi Screen khởi động
+when Screen1.Initialize
+  set WebView1.WebViewString to <!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Quiz Môi Trường</title>
+    <style>
+        /* RESET & BASIC STYLES */
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: linear-gradient(to bottom, #e0f7e9, #c8e6c9);
+            color: #2e7d32;
+            padding: 10px;
+            font-size: 16px;
+            min-height: 100vh;
+        }
+        
+        /* CONTAINER */
+        .container {
+            width: 100%;
+            max-width: 100%;
+            margin: 0 auto;
+        }
+        
+        /* HEADER */
+        .header {
+            background: #2e7d32;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            font-size: 22px;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        /* SCORE DISPLAY */
+        .score-container {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.08);
+        }
+        
+        .score-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .score-value {
+            font-size: 36px;
+            font-weight: bold;
+            color: #2e7d32;
+        }
+        
+        /* QUIZ AREA */
+        .quiz-area {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.08);
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        /* QUESTION CARD */
+        .question-card {
+            background: #f8fffa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 5px solid #4caf50;
+        }
+        
+        .question-number {
+            font-weight: bold;
+            color: #2e7d32;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        
+        .question-text {
+            font-weight: bold;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+        
+        /* OPTIONS */
+        .option {
+            display: block;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 15px;
+        }
+        
+        .option:hover {
+            background: #f1f8e9;
+        }
+        
+        .option.selected {
+            background: #e8f5e9;
+            border-color: #4caf50;
+            font-weight: bold;
+        }
+        
+        .option-label {
+            display: inline-block;
+            width: 25px;
+            font-weight: bold;
+            color: #2e7d32;
+        }
+        
+        /* BUTTONS */
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 16px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+        }
+        
+        .btn-submit {
+            background: linear-gradient(to right, #4caf50, #2e7d32);
+            color: white;
+        }
+        
+        .btn-submit:active {
+            background: linear-gradient(to right, #388e3c, #1b5e20);
+            transform: scale(0.98);
+        }
+        
+        .btn-reset {
+            background: #f5f5f5;
+            color: #666;
+            border: 1px solid #ddd;
+        }
+        
+        .btn-reset:active {
+            background: #e0e0e0;
+            transform: scale(0.98);
+        }
+        
+        /* PROGRESS BAR */
+        .progress-container {
+            margin-top: 15px;
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 10px;
+        }
+        
+        .progress-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, #4caf50, #2e7d32);
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        /* RESPONSIVE */
+        @media (max-width: 480px) {
+            .header h1 { font-size: 20px; }
+            .score-value { font-size: 32px; }
+            .btn { padding: 14px; font-size: 15px; }
+            .option { padding: 10px 12px; }
+        }
+        
+        /* FEEDBACK COLORS */
+        .correct { border-left-color: #4caf50 !important; background: #e8f5e9 !important; }
+        .wrong { border-left-color: #f44336 !important; background: #ffebee !important; }
+        .not-answered { border-left-color: #ff9800 !important; background: #fff8e1 !important; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <h1>🌱 QUIZ MÔI TRƯỜNG</h1>
+            <p>Kiểm tra kiến thức bảo vệ môi trường</p>
+        </div>
+        
+        <!-- SCORE DISPLAY -->
+        <div class="score-container">
+            <div class="score-label">TỔNG ĐIỂM CỦA BẠN</div>
+            <div class="score-value" id="totalScore">0</div>
+        </div>
+        
+        <!-- QUIZ AREA -->
+        <div class="quiz-area" id="quizArea">
+            <div style="text-align:center; padding:50px 20px; color:#666;">
+                <div style="font-size:48px; margin-bottom:20px;">🌍</div>
+                <p>Đang tải câu hỏi...</p>
+            </div>
+        </div>
+        
+        <!-- PROGRESS -->
+        <div class="progress-container">
+            <div class="progress-label">
+                <span id="answeredCount">0</span>/<span id="totalQuestions">10</span> câu đã trả lời
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+        
+        <!-- BUTTONS -->
+        <div class="buttons">
+            <button class="btn btn-submit" onclick="submitQuiz()">NỘP BÀI</button>
+            <button class="btn btn-reset" onclick="resetScore()">RESET ĐIỂM</button>
+        </div>
+    </div>
+
+    <script>
+        // ====================
+        // DATABASE - QUESTION BANK
+        // ====================
+        var questionBank = [
+            {
+                id: 1,
+                question: "Giấy vụn thuộc nhóm rác nào?",
+                options: ["Tái chế", "Vô cơ", "Hữu cơ", "Rác độc hại"],
+                correct: 0,
+                explanation: "Giấy vụn có thể tái chế thành giấy mới."
+            },
+            {
+                id: 2,
+                question: "Pin cũ hỏng nên xử lý thế nào?",
+                options: ["Vứt vào thùng rác hữu cơ", "Đốt đi", "Gom lại đưa đến điểm thu gom riêng", "Vứt xuống cống"],
+                correct: 2,
+                explanation: "Pin chứa chất độc hại, cần thu gom riêng."
+            },
+            {
+                id: 3,
+                question: "Ngày Môi trường Thế giới là ngày nào?",
+                options: ["5/5", "5/6", "1/6", "2/9"],
+                correct: 1,
+                explanation: "Ngày 5/6 hàng năm là Ngày Môi trường Thế giới."
+            },
+            {
+                id: 4,
+                question: "Loại rác nào có thể phân hủy sinh học?",
+                options: ["Túi nilon", "Vỏ hộp sữa", "Rau củ quả thừa", "Chai nhựa"],
+                correct: 2,
+                explanation: "Rau củ quả thừa là rác hữu cơ, có thể phân hủy."
+            },
+            {
+                id: 5,
+                question: "Hành động nào giúp tiết kiệm điện?",
+                options: ["Bật điều hòa 24/7", "Tắt đèn khi không dùng", "Dùng bóng đèn sợi đốt", "Mở tủ lạnh thường xuyên"],
+                correct: 1,
+                explanation: "Tắt đèn khi không sử dụng giúp tiết kiệm điện."
+            },
+            {
+                id: 6,
+                question: "Nên làm gì với quần áo cũ?",
+                options: ["Vứt vào thùng rác", "Đốt bỏ", "Tặng hoặc tái sử dụng", "Vứt xuống sông"],
+                correct: 2,
+                explanation: "Tặng hoặc tái sử dụng giảm rác thải."
+            },
+            {
+                id: 7,
+                question: "Phương tiện nào thân thiện môi trường nhất?",
+                options: ["Xe máy", "Ô tô con", "Xe đạp", "Xe buýt"],
+                correct: 2,
+                explanation: "Xe đạp không thải khí độc, tốt cho sức khỏe."
+            },
+            {
+                id: 8,
+                question: "Thùng rác màu xanh thường đựng rác gì?",
+                options: ["Rác hữu cơ", "Rác tái chế", "Rác vô cơ", "Rác độc hại"],
+                correct: 1,
+                explanation: "Thùng xanh thường dùng cho rác tái chế."
+            },
+            {
+                id: 9,
+                question: "Năng lượng nào là tái tạo?",
+                options: ["Than đá", "Dầu mỏ", "Khí đốt", "Năng lượng gió"],
+                correct: 3,
+                explanation: "Năng lượng gió là năng lượng tái tạo."
+            },
+            {
+                id: 10,
+                question: "Cây xanh có tác dụng gì?",
+                options: ["Hấp thụ CO2, thải O2", "Hấp thụ O2, thải CO2", "Tăng nhiệt độ", "Gây ô nhiễm"],
+                correct: 0,
+                explanation: "Cây xanh quang hợp: hấp thụ CO2, thải O2."
+            }
+        ];
+
+        // ====================
+        // GLOBAL VARIABLES
+        // ====================
+        var totalScore = 0;
+        var currentQuiz = [];
+        var userAnswers = [];
+        var quizInProgress = true;
+
+        // ====================
+        // INITIALIZATION
+        // ====================
+        function init() {
+            console.log("Quiz đang khởi tạo...");
+            
+            // Load score from localStorage
+            var savedScore = localStorage.getItem('envQuizScore');
+            if (savedScore !== null && savedScore !== "") {
+                totalScore = parseInt(savedScore);
+            }
+            
+            // Update score display
+            document.getElementById('totalScore').textContent = totalScore;
+            
+            // Start new quiz
+            startNewQuiz();
+            
+            console.log("Quiz đã sẵn sàng!");
+        }
+
+        // ====================
+        // START NEW QUIZ
+        // ====================
+        function startNewQuiz() {
+            quizInProgress = true;
+            userAnswers = [];
+            
+            // Shuffle and select questions
+            currentQuiz = shuffleArray(questionBank).slice(0, 5);
+            
+            // Update total questions display
+            document.getElementById('totalQuestions').textContent = currentQuiz.length;
+            
+            // Generate HTML for questions
+            var html = '';
+            
+            for (var i = 0; i < currentQuiz.length; i++) {
+                var q = currentQuiz[i];
+                html += '<div class="question-card" id="q' + i + '">';
+                html += '<div class="question-number">Câu ' + (i + 1) + '/5</div>';
+                html += '<div class="question-text">' + q.question + '</div>';
+                
+                for (var j = 0; j < q.options.length; j++) {
+                    var optionLetter = String.fromCharCode(65 + j);
+                    html += '<div class="option" onclick="selectOption(' + i + ', ' + j + ')">';
+                    html += '<span class="option-label">' + optionLetter + '.</span> ';
+                    html += q.options[j];
+                    html += '</div>';
+                }
+                
+                html += '</div>';
+            }
+            
+            document.getElementById('quizArea').innerHTML = html;
+            updateProgress();
+        }
+
+        // ====================
+        // UTILITY FUNCTIONS
+        // ====================
+        function shuffleArray(array) {
+            var newArray = array.slice();
+            for (var i = newArray.length - 1; i > 0; i--) {
+                var j = Math.floor(Math.random() * (i + 1));
+                var temp = newArray[i];
+                newArray[i] = newArray[j];
+                newArray[j] = temp;
+            }
+            return newArray;
+        }
+
+        function selectOption(questionIndex, optionIndex) {
+            if (!quizInProgress) return;
+            
+            userAnswers[questionIndex] = optionIndex;
+            
+            // Remove selected class from all options in this question
+            var questionDiv = document.getElementById('q' + questionIndex);
+            var options = questionDiv.getElementsByClassName('option');
+            for (var i = 0; i < options.length; i++) {
+                options[i].classList.remove('selected');
+            }
+            
+            // Add selected class to clicked option
+            options[optionIndex].classList.add('selected');
+            
+            updateProgress();
+        }
+
+        function updateProgress() {
+            var answered = 0;
+            for (var i = 0; i < currentQuiz.length; i++) {
+                if (userAnswers[i] !== undefined) answered++;
+            }
+            
+            document.getElementById('answeredCount').textContent = answered;
+            
+            var progressPercent = (answered / currentQuiz.length) * 100;
+            document.getElementById('progressFill').style.width = progressPercent + '%';
+        }
+
+        // ====================
+        // SUBMIT QUIZ
+        // ====================
+        function submitQuiz() {
+            if (!quizInProgress) {
+                startNewQuiz();
+                return;
+            }
+            
+            var score = 0;
+            var allAnswered = true;
+            
+            // Check if all questions are answered
+            for (var i = 0; i < currentQuiz.length; i++) {
+                if (userAnswers[i] === undefined) {
+                    allAnswered = false;
+                    break;
+                }
+            }
+            
+            if (!allAnswered) {
+                alert("⚠️ Vui lòng trả lời tất cả " + currentQuiz.length + " câu hỏi!");
+                return;
+            }
+            
+            // Calculate score and show feedback
+            for (var i = 0; i < currentQuiz.length; i++) {
+                var questionDiv = document.getElementById('q' + i);
+                var correctIndex = currentQuiz[i].correct;
+                
+                if (userAnswers[i] === correctIndex) {
+                    score += 20; // 20 điểm mỗi câu đúng
+                    questionDiv.classList.add('correct');
+                } else {
+                    questionDiv.classList.add('wrong');
+                }
+            }
+            
+            // Update total score
+            totalScore += score;
+            document.getElementById('totalScore').textContent = totalScore;
+            localStorage.setItem('envQuizScore', totalScore);
+            
+            quizInProgress = false;
+            
+            // Show result
+            var resultMessage = "🎉 KẾT QUẢ 🎉\n\n";
+            resultMessage += "Bạn đạt: " + score + "/100 điểm\n";
+            resultMessage += "Tổng điểm: " + totalScore + "\n\n";
+            resultMessage += "Chạm NỘP BÀI lần nữa để làm quiz mới!";
+            
+            alert(resultMessage);
+            
+            // Change button text
+            document.querySelector('.btn-submit').textContent = "LÀM QUIZ MỚI";
+        }
+
+        // ====================
+        // RESET SCORE
+        // ====================
+        function resetScore() {
+            if (confirm("Bạn có chắc muốn xóa toàn bộ điểm số?\nĐiểm hiện tại: " + totalScore)) {
+                totalScore = 0;
+                document.getElementById('totalScore').textContent = 0;
+                localStorage.removeItem('envQuizScore');
+                alert("✅ Điểm số đã được đặt lại về 0!");
+                startNewQuiz();
+            }
+        }
+
+        // ====================
+        // COMMUNICATION WITH APP INVENTOR
+        // ====================
+        // Function to send score back to App Inventor
+        function sendScoreToApp() {
+            try {
+                // This will work if App Inventor sets up JavaScript interface
+                if (typeof Android !== 'undefined' && Android.receiveScore) {
+                    Android.receiveScore(totalScore);
+                }
+            } catch (e) {
+                console.log("Không thể gửi điểm đến App Inventor: " + e);
+            }
+        }
+
+        // ====================
+        // START THE QUIZ
+        // ====================
+        // Wait for DOM to load
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+    </script>
+</body>
+</html>
